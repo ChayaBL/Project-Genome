@@ -198,6 +198,22 @@ def get_families():
         "families": families,
     }
 
+@app.get("/api/space-groups")
+def get_space_groups():
+
+    space_groups = sorted(
+        df["Space group"]
+        .dropna()
+        .astype(str)
+        .str.strip()
+        .unique()
+        .tolist()
+    )
+
+    return {
+        "total_space_groups": len(space_groups),
+        "space_groups": space_groups,
+    }
 
 # --------------------------------------------------
 # DATASET OVERVIEW AND QUALITY STATISTICS
@@ -369,6 +385,15 @@ def search_materials(request: DiscoveryRequest):
 
         if conductivity is None:
             continue
+
+        space_group = row["Space group"]
+
+        if request.space_group != "Any space group":
+            if (
+                pd.isna(space_group)
+                or str(space_group).strip() != request.space_group.strip()
+            ):
+                continue
 
         if conductivity >= request.target_conductivity:
 
