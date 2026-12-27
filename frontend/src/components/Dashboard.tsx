@@ -10,8 +10,9 @@ import {
   Sparkles,
   Activity,
 } from 'lucide-react'
-
-const API_BASE = 'http://localhost:8000'
+const API_BASE = import.meta.env.DEV
+  ? 'http://localhost:8000'
+  : ''
 
 interface DatasetStats {
   total_records: number
