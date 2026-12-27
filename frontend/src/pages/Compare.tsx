@@ -8,7 +8,9 @@ import {
   FlaskConical,
 } from 'lucide-react'
 
-const API_URL = 'http://127.0.0.1:8000'
+const API_URL = import.meta.env.DEV
+  ? 'http://127.0.0.1:8000'
+  : ''
 const PAGE_SIZE = 100
 
 interface Material {
