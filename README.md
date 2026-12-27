@@ -160,10 +160,9 @@ By making material information easier to explore and compare, Project Genome aim
 
 ## 👩‍💻 Author
 
-**Chaya B. L.**
+**Team Citadel**
 
-- GitHub: https://github.com/ChayaBL
-- LinkedIn: https://www.linkedin.com/in/chaya-b-l-a20426383/
+
 
 ---
 
