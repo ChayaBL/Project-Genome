@@ -1,20 +1,49 @@
 
 import { Search, Bell, ChevronDown } from 'lucide-react'
+import { useState } from 'react'
 
-function Topbar() {
+function Topbar({
+  onSearch,
+  activePage,
+}: {
+  onSearch: (query: string) => void
+  activePage: string
+}) {
+  const [query, setQuery] = useState('')
+
+  const descriptions: Record<string, string> = {
+    Overview: 'Your intelligent material discovery workspace',
+    Discover: 'Find promising electrolyte candidates',
+    Materials: 'Explore experimental material records',
+    Compare: 'Compare material properties and performance',
+    Dataset: 'Explore the OBELiX research dataset',
+    'Risk Analysis': 'Evaluate material evidence and research gaps',
+  }
+
   return (
     <header className="topbar">
       <div className="topbar-heading">
-        <h1>Overview</h1>
-        <p>Your intelligent material discovery workspace</p>
+        <h1>{activePage}</h1>
+        <p>{descriptions[activePage] || 'Material intelligence workspace'}</p>
       </div>
 
       <div className="topbar-actions">
-        <button className="topbar-search" aria-label="Search">
+        <form
+          className="topbar-search"
+          onSubmit={event => {
+            event.preventDefault()
+            if (query.trim()) onSearch(query.trim())
+          }}
+        >
           <Search size={18} />
-          <span>Search materials...</span>
-          <kbd>⌘ K</kbd>
-        </button>
+          <input
+            value={query}
+            onChange={event => setQuery(event.target.value)}
+            placeholder="Search materials..."
+            aria-label="Search materials"
+          />
+          <button type="submit">Search</button>
+        </form>
 
         <button className="icon-button" aria-label="Notifications">
           <Bell size={19} />

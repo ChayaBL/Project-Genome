@@ -2765,3 +2765,171 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* MATERIALS EXPLORER */
+
+.materials-page {
+  padding: 30px 34px 50px;
+  color: var(--text-primary);
+}
+
+.materials-summary,
+.materials-results {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 22px;
+  margin-top: 22px;
+}
+
+.materials-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.materials-summary strong {
+  display: block;
+  font-size: 25px;
+}
+
+.materials-summary span,
+.materials-summary small {
+  color: var(--text-secondary);
+}
+
+.materials-summary small {
+  margin-left: auto;
+}
+
+.materials-controls {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.materials-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  padding: 0 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--card-bg);
+}
+
+.materials-search input {
+  width: 100%;
+  padding: 13px 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+}
+
+.materials-controls select {
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--card-bg);
+  color: var(--text-primary);
+}
+
+.materials-results-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.materials-results-heading h2 {
+  margin-top: 7px;
+}
+
+.materials-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.materials-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 850px;
+}
+
+.materials-table th,
+.materials-table td {
+  padding: 15px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 13px;
+}
+
+.materials-table th {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.materials-table td {
+  color: var(--text-primary);
+}
+
+.materials-open-button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent-color);
+  cursor: pointer;
+}
+
+.materials-open-button:hover {
+  background: rgba(0, 210, 255, 0.1);
+}
+
+.materials-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 22px;
+}
+
+.materials-pagination button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--card-bg);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.materials-pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 850px) {
+  .materials-controls {
+    flex-direction: column;
+  }
+
+  .materials-summary {
+    flex-wrap: wrap;
+  }
+
+  .materials-summary small {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .materials-page {
+    padding: 20px 15px;
+  }
+}

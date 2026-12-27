@@ -51,9 +51,14 @@ interface MaterialDetails {
 interface MaterialDNAProps {
   materialId: string
   onBack: () => void
+  backLabel: string
 }
 
-function MaterialDNA({ materialId, onBack }: MaterialDNAProps) {
+function MaterialDNA({
+  materialId,
+  onBack,
+  backLabel,
+}: MaterialDNAProps) {
   const [material, setMaterial] = useState<MaterialDetails | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -107,8 +112,8 @@ function MaterialDNA({ materialId, onBack }: MaterialDNAProps) {
         <h2>Unable to load material</h2>
         <p>{error || 'Material not found.'}</p>
         <button className="secondary-button" onClick={onBack}>
-          <ArrowLeft size={16} /> Back to Discovery
-        </button>
+            <ArrowLeft size={16} /> {backLabel}
+            </button>
       </div>
     )
   }
@@ -139,7 +144,7 @@ function MaterialDNA({ materialId, onBack }: MaterialDNAProps) {
     <div className="dna-page">
       <button className="back-button" onClick={onBack}>
         <ArrowLeft size={17} />
-        Back to Discovery
+        {backLabel}
       </button>
 
       {/* PAGE INTRO */}

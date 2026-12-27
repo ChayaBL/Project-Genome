@@ -1,7 +1,11 @@
 
 import { ArrowUpRight, Atom, Database, FlaskConical } from 'lucide-react'
 
-function Dashboard() {
+function Dashboard({
+  onStartDiscovery,
+}: {
+  onStartDiscovery: () => void
+}) {
   return (
     <div className="dashboard">
 
@@ -22,7 +26,10 @@ function Dashboard() {
             transparent scientific evidence.
           </p>
 
-          <button className="primary-button">
+          <button
+            className="primary-button"
+            onClick={onStartDiscovery}
+          >
             Start Material Discovery
             <ArrowUpRight size={18} />
           </button>
