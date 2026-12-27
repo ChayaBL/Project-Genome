@@ -78,9 +78,9 @@ function FailureAnalysis() {
   }, [])
 
   const getEvidenceLabel = (score: number) => {
-    if (score === 100) return 'Complete evidence'
-    if (score >= 67) return 'Partial evidence'
-    return 'Limited evidence'
+    if (score === 100) return 'All six fields present'
+    if (score >= 67) return 'Most fields present'
+    return 'Several fields missing'
   }
 
   if (loading) {
@@ -196,12 +196,16 @@ function FailureAnalysis() {
                   <td>{material.doi ? 'Available' : 'Missing'}</td>
                   <td>
                     <div className="failure-score">
-                      <strong>
-                        {material.evidence_completeness}%
-                      </strong>
-                      <span>
-                        {getEvidenceLabel(material.evidence_completeness)}
-                      </span>
+                        <strong>
+                            {material.evidence_completeness}%
+                        </strong>
+                        <span>
+                            {getEvidenceLabel(material.evidence_completeness)}
+                        </span>
+                        <small>
+                            {material.available_evidence_fields}/
+                            {material.total_evidence_fields} fields available
+                        </small>
                     </div>
                     <div className="failure-progress">
                       <div

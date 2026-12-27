@@ -3,6 +3,7 @@ from pathlib import Path
 import math
 
 import pandas as pd
+from pymatgen.io.cif import CifParser
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -516,3 +517,74 @@ def get_material_details(material_id: str):
         "material_dna": material
     }
 
+# --------------------------------------------------
+# 10. ATOMIC CRYSTAL STRUCTURE FROM CIF
+# --------------------------------------------------
+
+CIF_DIR = Path(__file__).parent / "data" / "cifs"
+
+
+@app.get("/api/materials/{material_id}/structure")
+def get_material_structure(material_id: str):
+
+    # Check whether this material exists in our dataset
+    matching_rows = df[
+        df["ID"].astype(str) == material_id
+    ]
+
+    if matching_rows.empty:
+        raise HTTPException(
+            status_code=404,
+            detail="Material not found."
+        )
+
+    # Find its CIF file
+    cif_path = CIF_DIR / f"{material_id}.cif"
+
+    if not cif_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="CIF structure is not available for this material."
+        )
+
+    try:
+        parser = CifParser(str(cif_path))
+        structures = parser.parse_structures(primitive=False)
+
+        if not structures:
+            raise ValueError("No crystal structure found.")
+
+        structure = structures[0]
+
+        # Extract atomic positions
+        atoms = [
+            {
+                "element": str(site.specie),
+                "x": float(site.frac_coords[0]),
+                "y": float(site.frac_coords[1]),
+                "z": float(site.frac_coords[2]),
+            }
+            for site in structure.sites
+        ]
+
+        # Return the structure information
+        return {
+            "material_id": material_id,
+            "formula": structure.composition.reduced_formula,
+            "number_of_atoms": len(atoms),
+            "lattice": {
+                "a": float(structure.lattice.a),
+                "b": float(structure.lattice.b),
+                "c": float(structure.lattice.c),
+                "alpha": float(structure.lattice.alpha),
+                "beta": float(structure.lattice.beta),
+                "gamma": float(structure.lattice.gamma),
+            },
+            "atoms": atoms,
+        }
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Could not parse CIF structure: {str(error)}"
+        )

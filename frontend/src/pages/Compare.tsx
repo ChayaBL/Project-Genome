@@ -313,7 +313,9 @@ function Compare() {
             {firstMaterial.conductivity_status === 'numeric' &&
             secondMaterial.conductivity_status === 'numeric' &&
             firstMaterial.conductivity !== null &&
-            secondMaterial.conductivity !== null && (
+            secondMaterial.conductivity !== null &&
+            firstMaterial.conductivity > 0 &&
+            secondMaterial.conductivity > 0 && (
             <div className="comparison-insight">
                 <div className="insight-icon">
                 <Atom size={21} />

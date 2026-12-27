@@ -16,8 +16,8 @@ venv/
 .env.*
 !.env.example
 
-# Dataset
-backend/data/all.xlsx
+# Keep runtime dataset and CIF structures in Git
+backend/rawdata/
 
 # IDE
 .vscode/

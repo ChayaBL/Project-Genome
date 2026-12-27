@@ -11,8 +11,9 @@ import {
   Layers3,
   Activity,
   ShieldCheck,
-  Info,
 } from 'lucide-react'
+import CrystalLattice3D from '../components/CrystalLattice3D'
+import AtomicCrystal3D from '../components/AtomicCrystal3D'
 
 const API_URL = 'http://127.0.0.1:8000'
 
@@ -47,6 +48,27 @@ interface MaterialDetails {
     research_doi: boolean
     }
 }
+interface CrystalAtom {
+  element: string
+  x: number
+  y: number
+  z: number
+}
+
+interface CrystalStructure {
+  material_id: string
+  formula: string
+  number_of_atoms: number
+  lattice: {
+    a: number
+    b: number
+    c: number
+    alpha: number
+    beta: number
+    gamma: number
+  }
+  atoms: CrystalAtom[]
+}
 
 interface MaterialDNAProps {
   materialId: string
@@ -62,6 +84,10 @@ function MaterialDNA({
   const [material, setMaterial] = useState<MaterialDetails | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [crystalStructure, setCrystalStructure] =
+   useState<CrystalStructure | null>(null)
+
+  const [structureLoading, setStructureLoading] = useState(true)
 
   useEffect(() => {
     const fetchMaterial = async () => {
@@ -90,6 +116,35 @@ function MaterialDNA({
     }
 
     fetchMaterial()
+  }, [materialId])
+
+  useEffect(() => {
+    const fetchCrystalStructure = async () => {
+        try {
+        setStructureLoading(true)
+        setCrystalStructure(null)
+
+        const response = await fetch(
+            `${API_URL}/api/materials/${encodeURIComponent(materialId)}/structure`
+        )
+
+        if (!response.ok) {
+            setCrystalStructure(null)
+            return
+        }
+
+        const data: CrystalStructure = await response.json()
+        setCrystalStructure(data)
+
+        } catch (err) {
+        console.error('Could not load crystal structure:', err)
+        setCrystalStructure(null)
+        } finally {
+        setStructureLoading(false)
+        }
+    }
+
+  fetchCrystalStructure()
   }, [materialId])
 
   const formatValue = (value: number | null, unit = '') => {
@@ -269,32 +324,46 @@ function MaterialDNA({
         </div>
 
         <div className="dna-crystal-layout">
-          <div className="dna-crystal-visual glass-panel">
-            <span className="dna-label">LATTICE GEOMETRY SCHEMATIC</span>
 
-            <div className="crystal-stage">
-              <div className="crystal-cell">
-                <span className="crystal-node node-1" />
-                <span className="crystal-node node-2" />
-                <span className="crystal-node node-3" />
-                <span className="crystal-node node-4" />
-                <span className="crystal-node node-5" />
-                <span className="crystal-node node-6" />
-                <span className="crystal-node node-7" />
-                <span className="crystal-node node-8" />
-              </div>
-            </div>
+        <div className="dna-crystal-visual glass-panel">
+            <span className="dna-label">
+                {structureLoading
+                    ? 'LOADING CRYSTAL STRUCTURE...'
+                    : crystalStructure
+                    ? 'CIF-BASED ATOMIC STRUCTURE'
+                    : 'LATTICE-PARAMETER UNIT CELL'}
+            </span>
 
-            <div className="crystal-visual-caption">
-              <Info size={14} />
-              <span>
-                Schematic representation only. Atomic positions are not
-                reconstructed from this dataset view.
-              </span>
-            </div>
-          </div>
+            {crystalStructure ? (
+                <>
+                    <AtomicCrystal3D structure={crystalStructure} />
 
-          <div className="dna-crystal-info glass-panel">
+                    <p className="dna-explanation">
+                    CIF-based structure · {crystalStructure.number_of_atoms} atoms
+                    · Atomic positions sourced from the extracted CIF file.
+                    </p>
+                </>
+                ) : (
+                <>
+                    <CrystalLattice3D
+                    a={material.a}
+                    b={material.b}
+                    c={material.c}
+                    alpha={material.alpha}
+                    beta={material.beta}
+                    gamma={material.gamma}
+                    />
+
+                    <p className="dna-explanation">
+                    Atomic structure unavailable in the current OBELiX CIF collection.
+                    This visualization shows the unit-cell geometry only; atomic
+                    positions are not displayed.
+                    </p>
+                </>
+                )}
+        </div>
+
+        <div className="dna-crystal-info glass-panel">
             <span className="dna-label">SPACE GROUP</span>
             <strong className="dna-space-group">
               {material.space_group || 'Not available'}
