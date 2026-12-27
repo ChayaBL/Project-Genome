@@ -7,6 +7,9 @@ import {
   FlaskConical,
   ArrowRight,
   Loader2,
+  TrendingUp,
+  Info,
+  Database,
 } from 'lucide-react'
 
 const API_URL = 'http://127.0.0.1:8000'
@@ -21,6 +24,8 @@ interface Material {
   space_group: string | null
   doi: string | null
   evidence_type: string
+  target_ratio: number
+  percentage_above_target: number
 }
 
 interface SearchResponse {
@@ -28,6 +33,8 @@ interface SearchResponse {
   unit: string
   total_dataset_records: number
   matched_count: number
+  censored_excluded_count: number
+  missing_excluded_count: number
   ranking_method: string
   results: Material[]
 }
@@ -46,12 +53,16 @@ function Discover({ onSelectMaterial }: DiscoverProps) {
   const [results, setResults] = useState<Material[]>([])
   const [matchedCount, setMatchedCount] = useState<number | null>(null)
   const [totalRecords, setTotalRecords] = useState(0)
+  const [targetUsed, setTargetUsed] = useState(0)
+  const [rankingMethod, setRankingMethod] = useState('')
+  const [censoredCount, setCensoredCount] = useState(0)
+  const [missingCount, setMissingCount] = useState(0)
+
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  // Load actual material families from FastAPI
   useEffect(() => {
-    const loadFamilies = async () => {
+    const loadFilters = async () => {
       try {
         const response = await fetch(`${API_URL}/api/families`)
 
@@ -62,24 +73,26 @@ function Discover({ onSelectMaterial }: DiscoverProps) {
         const data = await response.json()
         setFamilies(data.families)
 
-
-        const spaceGroupResponse = await fetch(`${API_URL}/api/space-groups`)
+        const spaceGroupResponse = await fetch(
+          `${API_URL}/api/space-groups`
+        )
 
         if (!spaceGroupResponse.ok) {
-        throw new Error('Could not load space groups.')
+          throw new Error('Could not load space groups.')
         }
 
         const spaceGroupData = await spaceGroupResponse.json()
         setSpaceGroups(spaceGroupData.space_groups)
       } catch {
-        setError('Unable to connect to the backend. Check that FastAPI is running.')
+        setError(
+          'Unable to connect to the backend. Check that FastAPI is running.'
+        )
       }
     }
 
-    loadFamilies()
+    loadFilters()
   }, [])
 
-  // Search materials using the backend
   const handleSearch = async () => {
     const target = Number(conductivity)
 
@@ -94,18 +107,21 @@ function Discover({ onSelectMaterial }: DiscoverProps) {
     setMatchedCount(null)
 
     try {
-      const response = await fetch(`${API_URL}/api/materials/search`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          target_conductivity: target,
-          family,
-          space_group: spaceGroup,
-          limit: 20,
-        }),
-      })
+      const response = await fetch(
+        `${API_URL}/api/materials/search`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            target_conductivity: target,
+            family,
+            space_group: spaceGroup,
+            limit: 20,
+          }),
+        }
+      )
 
       const data = await response.json()
 
@@ -118,11 +134,15 @@ function Discover({ onSelectMaterial }: DiscoverProps) {
       setResults(searchData.results)
       setMatchedCount(searchData.matched_count)
       setTotalRecords(searchData.total_dataset_records)
+      setTargetUsed(searchData.target_conductivity)
+      setRankingMethod(searchData.ranking_method)
+      setCensoredCount(searchData.censored_excluded_count)
+      setMissingCount(searchData.missing_excluded_count)
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : 'Something went wrong while searching.',
+          : 'Something went wrong while searching.'
       )
     } finally {
       setLoading(false)
@@ -174,7 +194,6 @@ function Discover({ onSelectMaterial }: DiscoverProps) {
               onChange={(e) => setFamily(e.target.value)}
             >
               <option value="Any family">Any family</option>
-
               {families.map((item) => (
                 <option key={item} value={item}>
                   {item}
@@ -183,35 +202,37 @@ function Discover({ onSelectMaterial }: DiscoverProps) {
             </select>
           </div>
 
-         <div className="form-field">
+          <div className="form-field">
             <label htmlFor="spaceGroup">Crystal space group</label>
             <select
-                id="spaceGroup"
-                value={spaceGroup}
-                onChange={(e) => setSpaceGroup(e.target.value)}
+              id="spaceGroup"
+              value={spaceGroup}
+              onChange={(e) => setSpaceGroup(e.target.value)}
             >
-                <option value="Any space group">Any space group</option>
-
-                {spaceGroups.map((item) => (
+              <option value="Any space group">
+                Any space group
+              </option>
+              {spaceGroups.map((item) => (
                 <option key={item} value={item}>
-                    {item}
+                  {item}
                 </option>
-                ))}
+              ))}
             </select>
-         </div>
+          </div>
 
           <div className="form-field">
-            <label>Measurement condition</label>
+            <label>Dataset source</label>
             <input
-              type="text"
-              value="Room temperature"
-              disabled
+                type="text"
+                value="OBELiX"
+                disabled
             />
-            <small>Based on the OBELiX dataset.</small>
-          </div>
-        </div>
+            <small>Solid-state electrolyte records.</small>
+            </div>
 
-        <div className="discovery-note">
+            </div> {/* closes form-grid */}
+
+            <div className="discovery-note">
           <Atom size={17} />
           <span>
             Candidates are ranked by recorded experimental
@@ -229,9 +250,7 @@ function Discover({ onSelectMaterial }: DiscoverProps) {
           ) : (
             <Search size={18} />
           )}
-
           {loading ? 'Searching...' : 'Find Materials'}
-
           {!loading && <ArrowRight size={17} />}
         </button>
       </section>
@@ -246,12 +265,55 @@ function Discover({ onSelectMaterial }: DiscoverProps) {
         <section className="search-results">
           <div className="results-heading">
             <div>
-              <span className="section-eyebrow">DISCOVERY RESULTS</span>
-              <h2>{matchedCount} Matching Materials</h2>
+              <span className="section-eyebrow">
+                DISCOVERY RESULTS
+              </span>
+              <h2>{matchedCount} Matching Records</h2>
               <p>
                 Showing {results.length} of {matchedCount} matching
                 records from {totalRecords} OBELiX entries.
               </p>
+            </div>
+          </div>
+
+          <div className="ranking-explanation">
+            <div className="ranking-explanation-heading">
+              <div className="ranking-icon">
+                <TrendingUp size={20} />
+              </div>
+              <div>
+                <h3>Explainable Ranking</h3>
+                <p>Understand why these candidates appear in this order.</p>
+              </div>
+            </div>
+
+            <div className="ranking-method-row">
+              <span>Ranking method</span>
+              <strong>{rankingMethod}</strong>
+            </div>
+
+            <div className="ranking-method-row">
+              <span>Your minimum target</span>
+              <strong>{targetUsed.toExponential(3)} S cm⁻¹</strong>
+            </div>
+
+            <div className="ranking-method-row">
+              <span>Records excluded (censored)</span>
+              <strong>{censoredCount}</strong>
+            </div>
+
+            <div className="ranking-method-row">
+              <span>Records excluded (missing)</span>
+              <strong>{missingCount}</strong>
+            </div>
+
+            <div className="ranking-disclaimer">
+              <Info size={16} />
+              <span>
+                Ranking uses recorded dataset values. The target
+                ratio is a mathematical comparison, not an AI
+                prediction or a measure of material stability.
+              </span>
             </div>
           </div>
 
@@ -270,17 +332,17 @@ function Discover({ onSelectMaterial }: DiscoverProps) {
             <div className="material-results-grid">
               {results.map((material, index) => (
                 <article
-                    className="material-result-card"
-                    key={material.id}
-                    onClick={() => onSelectMaterial(material.id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        onSelectMaterial(material.id)
-                        }
-                    }}
+                  className="material-result-card"
+                  key={material.id}
+                  onClick={() => onSelectMaterial(material.id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      onSelectMaterial(material.id)
+                    }
+                  }}
                 >
                   <div className="material-card-top">
                     <span className="material-rank">
@@ -305,11 +367,40 @@ function Discover({ onSelectMaterial }: DiscoverProps) {
                   <div className="material-card-details">
                     <div>
                       <span>Space group</span>
-                      <strong>{material.space_group || 'N/A'}</strong>
+                      <strong>{material.space_group?.trim() || 'N/A'}</strong>
                     </div>
                     <div>
                       <span>Material ID</span>
                       <strong>{material.id}</strong>
+                    </div>
+                  </div>
+
+                  <div className="material-ranking-details">
+                    <div className="material-ranking-title">
+                      <TrendingUp size={16} />
+                      <strong>Why this material ranks here</strong>
+                    </div>
+
+                    <div className="ranking-metric-grid">
+                      <div>
+                        <span>Target exceeded</span>
+                        <strong>
+                          {material.target_ratio.toLocaleString(
+                            undefined,
+                            { maximumFractionDigits: 2 }
+                          )}×
+                        </strong>
+                      </div>
+
+                      <div>
+                        <span>Above target</span>
+                        <strong>
+                          {material.percentage_above_target.toLocaleString(
+                            undefined,
+                            { maximumFractionDigits: 2 }
+                          )}%
+                        </strong>
+                      </div>
                     </div>
                   </div>
 
@@ -319,10 +410,16 @@ function Discover({ onSelectMaterial }: DiscoverProps) {
                       target="_blank"
                       rel="noreferrer"
                       className="material-doi"
+                      onClick={(e) => e.stopPropagation()}
                     >
                       View research paper <ArrowRight size={14} />
                     </a>
                   )}
+
+                  <div className="material-card-footer">
+                    <Database size={14} />
+                    <span>OBELiX dataset record</span>
+                  </div>
                 </article>
               ))}
             </div>

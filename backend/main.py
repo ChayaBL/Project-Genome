@@ -345,6 +345,7 @@ def get_materials(
 # 8. MATERIAL DISCOVERY AND RANKING
 # --------------------------------------------------
 
+
 @app.post("/api/materials/search")
 def search_materials(request: DiscoveryRequest):
 
@@ -360,6 +361,7 @@ def search_materials(request: DiscoveryRequest):
 
     for _, row in df.iterrows():
 
+        # Filter by material family
         family = row["Family"]
 
         if (
@@ -371,6 +373,17 @@ def search_materials(request: DiscoveryRequest):
         ):
             continue
 
+        # Filter by crystal space group
+        space_group = row["Space group"]
+
+        if request.space_group != "Any space group":
+            if (
+                pd.isna(space_group)
+                or str(space_group).strip() != request.space_group.strip()
+            ):
+                continue
+
+        # Parse recorded conductivity
         conductivity, status = parse_conductivity(
             row["Ionic conductivity (S cm-1)"]
         )
@@ -386,29 +399,35 @@ def search_materials(request: DiscoveryRequest):
         if conductivity is None:
             continue
 
-        space_group = row["Space group"]
-
-        if request.space_group != "Any space group":
-            if (
-                pd.isna(space_group)
-                or str(space_group).strip() != request.space_group.strip()
-            ):
-                continue
-
+        # Keep materials meeting the target
         if conductivity >= request.target_conductivity:
 
             material = material_to_dict(row)
+
+            # Explain the comparison with the user's target
+            ratio = conductivity / request.target_conductivity
+
+            percentage_above = (
+                (conductivity - request.target_conductivity)
+                / request.target_conductivity
+            ) * 100
 
             material["target_comparison"] = (
                 "meets_or_exceeds_target"
             )
 
+            material["target_ratio"] = round(ratio, 3)
+
+            material["percentage_above_target"] = round(
+                percentage_above, 2
+            )
+
             candidates.append(material)
 
-    # Highest recorded conductivity first
+    # Rank by recorded conductivity, highest first
     candidates.sort(
         key=lambda material: material["conductivity"],
-        reverse=True,
+        reverse=True
     )
 
     return {
@@ -419,7 +438,7 @@ def search_materials(request: DiscoveryRequest):
         "censored_excluded_count": censored_count,
         "missing_excluded_count": missing_count,
         "ranking_method": "Recorded conductivity, descending",
-        "results": candidates[:request.limit],
+        "results": candidates[:request.limit]
     }
 
 
