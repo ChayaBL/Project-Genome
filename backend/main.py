@@ -165,6 +165,36 @@ def material_to_dict(row):
         "evidence_fields": evidence_fields,
     }
 
+@app.get("/api/evidence/stats")
+def get_evidence_stats():
+    records = [
+        material_to_dict(row)
+        for _, row in df.iterrows()
+    ]
+
+    complete = sum(
+        r["evidence_completeness"] == 100
+        for r in records
+    )
+
+    field_coverage = {
+        field: sum(
+            r["evidence_fields"][field]
+            for r in records
+        )
+        for field in records[0]["evidence_fields"]
+    } if records else {}
+
+    return {
+        "total_records": len(records),
+        "average_evidence_completeness": round(
+            sum(r["evidence_completeness"] for r in records)
+            / len(records)
+        ) if records else 0,
+        "complete_records": complete,
+        "incomplete_records": len(records) - complete,
+        "field_coverage": field_coverage,
+    }
 
 # --------------------------------------------------
 # 4. REQUEST MODEL

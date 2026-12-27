@@ -8,6 +8,7 @@ import Discover from './pages/Discover'
 import MaterialDNA from './pages/MaterialDNA'
 import Compare from './pages/Compare'
 import Dataset from './pages/Dataset'
+import FailureAnalysis from './pages/FailureAnalysis'
 
 function App() {
   const [page, setPage] = useState('Overview')
@@ -57,10 +58,17 @@ function App() {
 
         {page === 'Dataset' && !selectedMaterialId && <Dataset />}
 
+        {/* NEW RISK ANALYSIS PAGE */}
+        {page === 'Risk Analysis' && !selectedMaterialId && (
+          <FailureAnalysis />
+        )}
+
+        {/* FALLBACK */}
         {page !== 'Overview' &&
           page !== 'Discover' &&
           page !== 'Compare' &&
           page !== 'Dataset' &&
+          page !== 'Risk Analysis' &&
           !selectedMaterialId && (
             <div className="page-intro">
               <h1>{page}</h1>

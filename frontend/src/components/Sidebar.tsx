@@ -7,6 +7,7 @@ import {
   GitCompareArrows,
   Database,
   Settings,
+  ShieldAlert,
 } from 'lucide-react'
 
 const navigation = [
@@ -15,6 +16,7 @@ const navigation = [
   { name: 'Materials', icon: Layers },
   { name: 'Compare', icon: GitCompareArrows },
   { name: 'Dataset', icon: Database },
+  { name: 'Risk Analysis', icon: ShieldAlert },
 ]
 
 type SidebarProps = {
