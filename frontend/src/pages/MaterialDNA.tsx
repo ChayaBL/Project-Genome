@@ -35,6 +35,17 @@ interface MaterialDetails {
   beta: number | null
   gamma: number | null
   evidence_type: string
+  evidence_completeness: number
+    available_evidence_fields: number
+    total_evidence_fields: number
+    evidence_fields: {
+    conductivity: boolean
+    composition: boolean
+    space_group: boolean
+    space_group_number: boolean
+    lattice_parameters: boolean
+    research_doi: boolean
+    }
 }
 
 interface MaterialDNAProps {
@@ -116,22 +127,6 @@ function MaterialDNA({ materialId, onBack }: MaterialDNAProps) {
     { label: 'β', value: material.beta, unit: '°' },
     { label: 'γ', value: material.gamma, unit: '°' },
   ]
-
-  const availableFields = [
-    material.composition,
-    material.true_composition,
-    material.conductivity,
-    material.family,
-    material.space_group,
-    material.space_group_number,
-    material.a,
-    material.b,
-    material.c,
-    material.alpha,
-    material.beta,
-    material.gamma,
-    material.doi,
-  ].filter(value => value !== null && value !== undefined && value !== '').length
 
   const conductivityDisplay =
     material.conductivity !== null
@@ -353,33 +348,50 @@ function MaterialDNA({ materialId, onBack }: MaterialDNAProps) {
         </div>
       </section>
 
-      {/* DATA AVAILABILITY */}
-      <section className="dna-section">
-        <div className="dna-section-heading">
-          <ShieldCheck size={19} />
-          <div>
-            <h2>Record Data Availability</h2>
-            <p>Presence of selected fields in this dataset entry</p>
-          </div>
+    {/* EVIDENCE COMPLETENESS */}
+    <section className="dna-section">
+    <div className="dna-section-heading">
+        <ShieldCheck size={19} />
+        <div>
+        <h2>Evidence Completeness</h2>
+        <p>Availability of supporting dataset fields</p>
+        </div>
+    </div>
+
+    <div className="dna-availability-card glass-panel">
+        <div>
+        <strong>{material.evidence_completeness}%</strong>
+        <span>
+            {material.available_evidence_fields} / {material.total_evidence_fields} evidence fields available
+        </span>
         </div>
 
-        <div className="dna-availability-card glass-panel">
-          <div>
-            <strong>{availableFields} / 13</strong>
-            <span>Selected fields available</span>
-          </div>
-          <div className="dna-availability-track">
-            <div
-              className="dna-availability-fill"
-              style={{ width: `${(availableFields / 13) * 100}%` }}
-            />
-          </div>
-          <p>
-            This describes field availability only. It is not a material
-            quality score, prediction confidence or scientific risk score.
-          </p>
+        <div className="dna-availability-track">
+        <div
+            className="dna-availability-fill"
+            style={{
+            width: `${material.evidence_completeness}%`
+            }}
+        />
         </div>
-      </section>
+
+        <div className="evidence-field-list">
+        {Object.entries(material.evidence_fields).map(([field, available]) => (
+            <div className="evidence-field" key={field}>
+            <span>{field.replaceAll('_', ' ')}</span>
+            <strong>{available ? 'Available' : 'Missing'}</strong>
+            </div>
+        ))}
+        </div>
+
+        <p>
+        This score measures dataset field availability only.
+        It does not represent AI prediction confidence,
+        material quality, stability or scientific risk.
+        </p>
+    </div>
+    </section>
+
 
       {/* RESEARCH PROVENANCE */}
       <section className="dna-section">

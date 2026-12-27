@@ -106,36 +106,49 @@ def parse_conductivity(value):
         return None, "invalid"
 
 
+
 def material_to_dict(row):
     """Convert one dataset row into an API response."""
 
-    raw_conductivity = row[
-        "Ionic conductivity (S cm-1)"
-    ]
+    raw_conductivity = row["Ionic conductivity (S cm-1)"]
 
-    conductivity, status = parse_conductivity(
-        raw_conductivity
+    conductivity, status = parse_conductivity(raw_conductivity)
+
+    # Check availability of supporting evidence
+    evidence_fields = {
+        "conductivity": conductivity is not None,
+        "composition": pd.notna(row["Reduced Composition"]),
+        "space_group": pd.notna(row["Space group"]),
+        "space_group_number": pd.notna(row["Space group #"]),
+        "lattice_parameters": all(
+            pd.notna(row[column])
+            for column in ["a", "b", "c", "alpha", "beta", "gamma"]
+        ),
+        "research_doi": pd.notna(row["DOI"]),
+    }
+
+    available_evidence = sum(evidence_fields.values())
+    total_evidence = len(evidence_fields)
+
+    evidence_completeness = round(
+        (available_evidence / total_evidence) * 100
     )
 
     return {
         "id": str(row["ID"]),
-        "composition": clean_value(
-            row["Reduced Composition"]
-        ),
-        "true_composition": clean_value(
-            row["True Composition"]
-        ),
+        "composition": clean_value(row["Reduced Composition"]),
+        "true_composition": clean_value(row["True Composition"]),
         "conductivity": conductivity,
-        "conductivity_raw": clean_value(
-            raw_conductivity
-        ),
+        "conductivity_raw": clean_value(raw_conductivity),
         "conductivity_status": status,
         "unit": "S cm-1",
         "family": clean_value(row["Family"]),
-        "space_group": clean_value(row["Space group"]),
-        "space_group_number": clean_value(
-            row["Space group #"]
+        "space_group": (
+            str(row["Space group"]).strip()
+            if pd.notna(row["Space group"])
+            else None
         ),
+        "space_group_number": clean_value(row["Space group #"]),
         "doi": clean_value(row["DOI"]),
         "a": clean_value(row["a"]),
         "b": clean_value(row["b"]),
@@ -144,6 +157,12 @@ def material_to_dict(row):
         "beta": clean_value(row["beta"]),
         "gamma": clean_value(row["gamma"]),
         "evidence_type": "Experimental",
+
+        # Evidence completeness information
+        "evidence_completeness": evidence_completeness,
+        "available_evidence_fields": available_evidence,
+        "total_evidence_fields": total_evidence,
+        "evidence_fields": evidence_fields,
     }
 
 
