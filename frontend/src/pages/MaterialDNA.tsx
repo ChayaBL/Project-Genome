@@ -8,6 +8,10 @@ import {
   ExternalLink,
   Loader2,
   AlertCircle,
+  Layers3,
+  Activity,
+  ShieldCheck,
+  Info,
 } from 'lucide-react'
 
 const API_URL = 'http://127.0.0.1:8000'
@@ -62,9 +66,7 @@ function MaterialDNA({ materialId, onBack }: MaterialDNAProps) {
         setMaterial(data.material_dna)
       } catch (err) {
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Something went wrong.'
+          err instanceof Error ? err.message : 'Something went wrong.'
         )
       } finally {
         setLoading(false)
@@ -74,8 +76,8 @@ function MaterialDNA({ materialId, onBack }: MaterialDNAProps) {
     fetchMaterial()
   }, [materialId])
 
-  const formatValue = (value: number | null) => {
-    return value === null ? 'Not available' : value.toString()
+  const formatValue = (value: number | null, unit = '') => {
+    return value === null ? 'Not available' : `${value} ${unit}`.trim()
   }
 
   if (loading) {
@@ -100,6 +102,44 @@ function MaterialDNA({ materialId, onBack }: MaterialDNAProps) {
     )
   }
 
+  const elements = [
+    ...new Set(
+      (material.composition || '').match(/[A-Z][a-z]?/g) || []
+    ),
+  ]
+
+  const latticeValues = [
+    { label: 'a', value: material.a, unit: 'Å' },
+    { label: 'b', value: material.b, unit: 'Å' },
+    { label: 'c', value: material.c, unit: 'Å' },
+    { label: 'α', value: material.alpha, unit: '°' },
+    { label: 'β', value: material.beta, unit: '°' },
+    { label: 'γ', value: material.gamma, unit: '°' },
+  ]
+
+  const availableFields = [
+    material.composition,
+    material.true_composition,
+    material.conductivity,
+    material.family,
+    material.space_group,
+    material.space_group_number,
+    material.a,
+    material.b,
+    material.c,
+    material.alpha,
+    material.beta,
+    material.gamma,
+    material.doi,
+  ].filter(value => value !== null && value !== undefined && value !== '').length
+
+  const conductivityDisplay =
+    material.conductivity !== null
+      ? material.conductivity.toExponential(4)
+      : material.conductivity_status === 'censored'
+        ? `Below ${material.conductivity_raw}`
+        : 'Not available'
+
   return (
     <div className="dna-page">
       <button className="back-button" onClick={onBack}>
@@ -107,124 +147,248 @@ function MaterialDNA({ materialId, onBack }: MaterialDNAProps) {
         Back to Discovery
       </button>
 
+      {/* PAGE INTRO */}
       <div className="dna-intro">
-        <span className="section-eyebrow">MATERIAL INTELLIGENCE</span>
+        <span className="section-eyebrow">MATERIAL INTELLIGENCE / PROFILE</span>
         <h1>Material DNA</h1>
         <p>
-          Scientific profile and recorded properties of this
-          solid-state electrolyte material.
+          Explore the recorded composition, transport properties and
+          crystallographic identity of this material.
         </p>
       </div>
 
+      {/* MATERIAL IDENTITY */}
       <section className="dna-hero glass-panel">
         <div className="dna-hero-icon">
-          <Atom size={30} />
+          <Atom size={32} />
         </div>
 
         <div className="dna-identity">
           <span className="dna-label">MATERIAL COMPOSITION</span>
           <h2>{material.composition || 'Unknown composition'}</h2>
-          <p>{material.family || 'Family not specified'}</p>
+          <p>{material.family || 'Family data unavailable'}</p>
+
+          <div className="dna-element-list">
+            {elements.map(element => (
+              <span className="dna-element-chip" key={element}>
+                {element}
+              </span>
+            ))}
+          </div>
         </div>
 
         <div className="dna-id">
           <span>Material ID</span>
           <strong>{material.id}</strong>
+          <small>OBELiX record</small>
         </div>
       </section>
 
+      {/* QUICK SUMMARY */}
+      <section className="dna-summary-grid">
+        <div className="dna-summary-card glass-panel">
+          <Activity size={19} />
+          <span>IONIC CONDUCTIVITY</span>
+          <strong>
+            {material.conductivity !== null
+              ? material.conductivity.toExponential(2)
+              : 'N/A'}
+          </strong>
+          <small>{material.unit}</small>
+        </div>
+
+        <div className="dna-summary-card glass-panel">
+          <Layers3 size={19} />
+          <span>SPACE GROUP</span>
+          <strong>{material.space_group || 'N/A'}</strong>
+          <small>
+            Number: {material.space_group_number ?? 'Not available'}
+          </small>
+        </div>
+
+        <div className="dna-summary-card glass-panel">
+          <ShieldCheck size={19} />
+          <span>RECORD BASIS</span>
+          <strong>{material.evidence_type || 'Not specified'}</strong>
+          <small>Dataset provenance</small>
+        </div>
+      </section>
+
+      {/* TRANSPORT PROPERTIES */}
       <section className="dna-section">
         <div className="dna-section-heading">
           <FlaskConical size={19} />
-          <h2>Transport Properties</h2>
+          <div>
+            <h2>Transport Properties</h2>
+            <p>Recorded ionic transport measurement</p>
+          </div>
         </div>
 
         <div className="dna-property-card glass-panel">
-          <span>Ionic Conductivity</span>
+          <div className="dna-property-top">
+            <div>
+              <span className="dna-label">IONIC CONDUCTIVITY</span>
+              <strong className="dna-conductivity-number">
+                {conductivityDisplay}
+              </strong>
+              <small>{material.unit}</small>
+            </div>
 
-          <strong>
-            {material.conductivity !== null
-              ? material.conductivity.toExponential(4)
-              : material.conductivity_status === 'censored'
-                ? `Below ${material.conductivity_raw}`
-                : 'Not available'}
-          </strong>
-
-          <small>{material.unit}</small>
+            <div className="dna-property-icon">
+              <Activity size={27} />
+            </div>
+          </div>
 
           <div className={`dna-status status-${material.conductivity_status}`}>
-            {material.conductivity_status === 'numeric' && (
-                <> <span>●</span> Recorded numerical value </>
-            )}
-
-            {material.conductivity_status === 'censored' && (
-                <> <span>●</span> Censored value — below reporting threshold </>
-            )}
-
-            {material.conductivity_status === 'missing' && (
-                <> <span>●</span> Conductivity data unavailable </>
-            )}
-
-            {material.conductivity_status === 'invalid' && (
-                <> <span>●</span> Invalid conductivity record </>
-            )}
+            <span>●</span>
+            {material.conductivity_status === 'numeric' &&
+              'Recorded numerical value'}
+            {material.conductivity_status === 'censored' &&
+              'Censored value — below reporting threshold'}
+            {material.conductivity_status === 'missing' &&
+              'Conductivity data unavailable'}
+            {material.conductivity_status === 'invalid' &&
+              'Invalid conductivity record'}
           </div>
+
+          <p className="dna-explanation">
+            This value is taken from the OBELiX dataset. It is a recorded
+            experimental dataset value, not a new AI prediction.
+          </p>
         </div>
       </section>
 
+      {/* CRYSTAL STRUCTURE */}
       <section className="dna-section">
         <div className="dna-section-heading">
           <Atom size={19} />
-          <h2>Crystal Structure</h2>
+          <div>
+            <h2>Crystal Structure</h2>
+            <p>Crystallographic parameters available in the dataset</p>
+          </div>
         </div>
 
-        <div className="dna-grid">
-          <div className="dna-data-card glass-panel">
-            <span>Space Group</span>
-            <strong>{material.space_group || 'Not available'}</strong>
+        <div className="dna-crystal-layout">
+          <div className="dna-crystal-visual glass-panel">
+            <span className="dna-label">LATTICE GEOMETRY SCHEMATIC</span>
+
+            <div className="crystal-stage">
+              <div className="crystal-cell">
+                <span className="crystal-node node-1" />
+                <span className="crystal-node node-2" />
+                <span className="crystal-node node-3" />
+                <span className="crystal-node node-4" />
+                <span className="crystal-node node-5" />
+                <span className="crystal-node node-6" />
+                <span className="crystal-node node-7" />
+                <span className="crystal-node node-8" />
+              </div>
+            </div>
+
+            <div className="crystal-visual-caption">
+              <Info size={14} />
+              <span>
+                Schematic representation only. Atomic positions are not
+                reconstructed from this dataset view.
+              </span>
+            </div>
           </div>
 
-          <div className="dna-data-card glass-panel">
-            <span>Space Group Number</span>
-            <strong>{formatValue(material.space_group_number)}</strong>
-          </div>
+          <div className="dna-crystal-info glass-panel">
+            <span className="dna-label">SPACE GROUP</span>
+            <strong className="dna-space-group">
+              {material.space_group || 'Not available'}
+            </strong>
 
-          <div className="dna-data-card glass-panel">
-            <span>Lattice a</span>
-            <strong>{formatValue(material.a)} Å</strong>
-          </div>
+            <div className="dna-crystal-info-divider" />
 
-          <div className="dna-data-card glass-panel">
-            <span>Lattice b</span>
-            <strong>{formatValue(material.b)} Å</strong>
-          </div>
+            <span className="dna-label">SPACE GROUP NUMBER</span>
+            <strong>{material.space_group_number ?? 'Not available'}</strong>
 
-          <div className="dna-data-card glass-panel">
-            <span>Lattice c</span>
-            <strong>{formatValue(material.c)} Å</strong>
+            <p>
+              Crystallographic symmetry information recorded for this
+              material entry.
+            </p>
           </div>
+        </div>
 
-          <div className="dna-data-card glass-panel">
-            <span>Alpha (α)</span>
-            <strong>{formatValue(material.alpha)}°</strong>
-          </div>
-
-          <div className="dna-data-card glass-panel">
-            <span>Beta (β)</span>
-            <strong>{formatValue(material.beta)}°</strong>
-          </div>
-
-          <div className="dna-data-card glass-panel">
-            <span>Gamma (γ)</span>
-            <strong>{formatValue(material.gamma)}°</strong>
-          </div>
+        <div className="dna-lattice-grid">
+          {latticeValues.map(item => (
+            <div className="dna-lattice-card glass-panel" key={item.label}>
+              <span>{item.label}</span>
+              <strong>{formatValue(item.value, item.unit)}</strong>
+              <small>
+                {item.label === 'a' || item.label === 'b' || item.label === 'c'
+                  ? 'Lattice length'
+                  : 'Lattice angle'}
+              </small>
+            </div>
+          ))}
         </div>
       </section>
 
+      {/* COMPOSITION DETAILS */}
+      <section className="dna-section">
+        <div className="dna-section-heading">
+          <Layers3 size={19} />
+          <div>
+            <h2>Composition Identity</h2>
+            <p>Dataset-provided composition representations</p>
+          </div>
+        </div>
+
+        <div className="dna-composition-card glass-panel">
+          <span className="dna-label">REDUCED COMPOSITION</span>
+          <strong>{material.composition || 'Not available'}</strong>
+
+          <div className="dna-composition-divider" />
+
+          <span className="dna-label">TRUE COMPOSITION</span>
+          <strong>{material.true_composition || 'Not available'}</strong>
+
+          <p>
+            Both representations are preserved from the dataset. They are
+            not treated as separate material records.
+          </p>
+        </div>
+      </section>
+
+      {/* DATA AVAILABILITY */}
+      <section className="dna-section">
+        <div className="dna-section-heading">
+          <ShieldCheck size={19} />
+          <div>
+            <h2>Record Data Availability</h2>
+            <p>Presence of selected fields in this dataset entry</p>
+          </div>
+        </div>
+
+        <div className="dna-availability-card glass-panel">
+          <div>
+            <strong>{availableFields} / 13</strong>
+            <span>Selected fields available</span>
+          </div>
+          <div className="dna-availability-track">
+            <div
+              className="dna-availability-fill"
+              style={{ width: `${(availableFields / 13) * 100}%` }}
+            />
+          </div>
+          <p>
+            This describes field availability only. It is not a material
+            quality score, prediction confidence or scientific risk score.
+          </p>
+        </div>
+      </section>
+
+      {/* RESEARCH PROVENANCE */}
       <section className="dna-section">
         <div className="dna-section-heading">
           <Database size={19} />
-          <h2>Research Provenance</h2>
+          <div>
+            <h2>Research Provenance</h2>
+            <p>Source and traceability of this material record</p>
+          </div>
         </div>
 
         <div className="dna-data-card glass-panel provenance-card">
@@ -232,12 +396,12 @@ function MaterialDNA({ materialId, onBack }: MaterialDNAProps) {
           <strong>OBELiX</strong>
 
           <span>Record basis</span>
-          <strong>{material.evidence_type}</strong>
+          <strong>{material.evidence_type || 'Not specified'}</strong>
 
-          <span>True Composition</span>
-          <strong>{material.true_composition || 'Not available'}</strong>
+          <span>Material ID</span>
+          <strong>{material.id}</strong>
 
-          <span>DOI</span>
+          <span>Research DOI</span>
           {material.doi ? (
             <a
               href={`https://doi.org/${material.doi}`}

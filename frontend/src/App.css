@@ -2046,3 +2046,360 @@
     flex-direction: column;
   }
 }
+
+/* =========================================
+   MATERIAL DNA — ENHANCED PROFILE
+========================================= */
+
+.dna-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dna-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 21px;
+  min-width: 0;
+  transition: 0.2s ease;
+}
+
+.dna-summary-card:hover,
+.dna-lattice-card:hover {
+  border-color: rgba(19, 214, 208, 0.4);
+  transform: translateY(-2px);
+}
+
+.dna-summary-card > svg {
+  color: var(--accent-cyan);
+}
+
+.dna-summary-card > span {
+  color: var(--text-secondary);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.dna-summary-card > strong {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.dna-summary-card > small {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.dna-element-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 15px;
+}
+
+.dna-element-chip {
+  padding: 6px 11px;
+  color: var(--accent-cyan);
+  background: rgba(19, 214, 208, 0.08);
+  border: 1px solid rgba(19, 214, 208, 0.2);
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dna-id small {
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.dna-section-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dna-section-heading p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.dna-property-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.dna-property-top > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dna-property-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  color: var(--accent-cyan);
+  background: rgba(19, 214, 208, 0.09);
+  border: 1px solid rgba(19, 214, 208, 0.2);
+  border-radius: 15px;
+}
+
+.dna-conductivity-number {
+  color: var(--accent-cyan);
+  font-size: clamp(25px, 4vw, 36px);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.dna-explanation {
+  margin: 3px 0 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.dna-crystal-layout {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px;
+}
+
+.dna-crystal-visual,
+.dna-crystal-info {
+  min-width: 0;
+  padding: 23px;
+}
+
+.crystal-stage {
+  display: grid;
+  place-items: center;
+  min-height: 230px;
+  overflow: hidden;
+}
+
+.crystal-cell {
+  position: relative;
+  width: 145px;
+  height: 145px;
+  border: 1px solid rgba(19, 214, 208, 0.7);
+  background: rgba(19, 214, 208, 0.035);
+  transform: perspective(550px) rotateX(-25deg) rotateY(-35deg);
+  box-shadow: 0 0 35px rgba(19, 214, 208, 0.08);
+}
+
+.crystal-cell::before,
+.crystal-cell::after {
+  content: "";
+  position: absolute;
+  border: 1px solid rgba(19, 214, 208, 0.55);
+  pointer-events: none;
+}
+
+.crystal-cell::before {
+  width: 100%;
+  height: 100%;
+  left: 25px;
+  top: -25px;
+}
+
+.crystal-cell::after {
+  width: 25px;
+  height: 100%;
+  left: 100%;
+  top: -25px;
+  transform: skewY(-45deg);
+  transform-origin: left;
+}
+
+.crystal-node {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 13px rgba(19, 214, 208, 0.8);
+}
+
+.node-1 { top: -5px; left: -5px; }
+.node-2 { top: -5px; right: -5px; }
+.node-3 { bottom: -5px; left: -5px; }
+.node-4 { bottom: -5px; right: -5px; }
+.node-5 { top: -30px; left: 20px; }
+.node-6 { top: -30px; right: -30px; }
+.node-7 { bottom: -30px; left: 20px; }
+.node-8 { bottom: -30px; right: -30px; }
+
+.crystal-visual-caption {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.crystal-visual-caption svg {
+  flex-shrink: 0;
+  color: var(--accent-cyan);
+}
+
+.dna-crystal-info {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  justify-content: center;
+}
+
+.dna-crystal-info > strong {
+  font-size: 20px;
+}
+
+.dna-crystal-info .dna-space-group {
+  color: var(--accent-cyan);
+  font-size: 29px;
+}
+
+.dna-crystal-info-divider,
+.dna-composition-divider {
+  height: 1px;
+  width: 100%;
+  background: var(--border);
+  margin: 7px 0;
+}
+
+.dna-crystal-info p,
+.dna-composition-card p {
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.dna-lattice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.dna-lattice-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 18px;
+  transition: 0.2s ease;
+}
+
+.dna-lattice-card > span {
+  color: var(--accent-cyan);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dna-lattice-card > strong {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.dna-lattice-card > small {
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.dna-composition-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+}
+
+.dna-composition-card > strong {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.dna-availability-card {
+  padding: 23px;
+}
+
+.dna-availability-card > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 16px;
+}
+
+.dna-availability-card > div:first-child strong {
+  color: var(--accent-cyan);
+  font-size: 22px;
+}
+
+.dna-availability-card > div:first-child span {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.dna-availability-track {
+  height: 8px;
+  overflow: hidden;
+  background: rgba(145, 166, 189, 0.13);
+  border-radius: 20px;
+}
+
+.dna-availability-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #13d6d0, #7568f5);
+  border-radius: inherit;
+  transition: width 0.4s ease;
+}
+
+.dna-availability-card p {
+  margin: 14px 0 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+@media (max-width: 850px) {
+  .dna-crystal-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .dna-summary-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .dna-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dna-lattice-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dna-property-top {
+    align-items: flex-start;
+  }
+
+  .dna-crystal-visual,
+  .dna-crystal-info {
+    padding: 17px;
+  }
+
+  .dna-availability-card > div:first-child {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
